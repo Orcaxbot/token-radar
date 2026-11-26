@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols, ranked by fitted value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span><h1>TOKEN RADAR</h1><span class="ver">radar-2</span></div>
+  <p class="sub">Every protocol in the snapshot that records no token, ranked by the value a fitted comps model puts on it.</p>
+  <dl class="counts" id="counts"></dl>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="board" class="on">Board</button>
+  <button data-tab="live">Live tokens</button>
+  <button data-tab="method">Method</button>
+</nav>
+
+<section id="tab-board" class="tab">
+  <div class="controls" id="controls">
+    <label>Search <input id="q" type="search" placeholder="name or slug"></label>
+    <label>Category <select id="cat"><option value="">All</option></select></label>
+    <label>Chain <select id="chain"><option value="">All</option></select></label>
+    <label>Min TVL <select id="mintvl">
+      <option value="0">Any</option><option value="1000000">$1M</option><option value="10000000">$10M</option>
+      <option value="100000000">$100M</option><option value="1000000000">$1B</option>
+    </select></label>
+    <label class="check"><input id="wl" type="checkbox"> Watchlist only</label>
+    <label>Sort <select id="sort">
+      <option value="rank">Rank</option><option value="implied">Implied value</option>
+      <option value="tvl">TVL</option><option value="growth">7-day change</option><option value="age">Age</option>
+    </select></label>
+  </div>
+  <p class="meta" id="shown"></p>
+  <table id="board">
+    <thead><tr>
+      <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+      <th data-k="chains">Chains</th><th data-k="tvl" class="num">TVL</th><th data-k="growth" class="num">7d</th>
+      <th data-k="age" class="num">Age</th><th data-k="implied" class="num">Implied value</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <article id="detail" class="detail" hidden></article>
+</section>
+
+<section id="tab-live" class="tab" hidden>
+  <p class="note">These already trade, so the board shows the market's own value, not a model's. They are the comparables the fit is built on.</p>
+  <table id="live"><thead><tr>
+    <th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th><th class="num">7d</th>
+  </tr></thead><tbody id="liverows"></tbody></table>
+</section>
+
+<section id="tab-method" class="tab" hidden>
+  <h2>How the ranking is built</h2>
+  <div id="method"></div>
+  <h3>Category multiples, for context</h3>
+  <p class="note">Median market-cap / TVL among priced protocols, by category. The ranking does <b>not</b> use them: on a held-out test they ranked worse than the pooled fit, so they are shown only as market context.</p>
+  <table id="cats"><thead><tr><th>Category</th><th class="num">Protocols</th><th class="num">Median mcap / TVL</th></tr></thead><tbody id="catrows"></tbody></table>
+  <h3>What this radar does not do</h3>
+  <ul class="caveats">
+    <li>It cannot see a launch date, a team, a points program or a token's unlock schedule: none of those are in the snapshot.</li>
+    <li>A high implied value is a comparables estimate, not a price target. Half of the held-out protocols sit more than 3.3× away from the model's estimate.</li>
+    <li>Wrapped, staked and bridged products of tokens that already trade are kept off the board, as are exchanges and versioned pools, because they cannot launch a new token.</li>
+    <li>Farm steps are a starting plan, not a guarantee: a protocol can launch with no airdrop, and a wallet can farm for months and get nothing.</li>
+  </ul>
+</section>
+
+<footer><p id="foot"></p></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
