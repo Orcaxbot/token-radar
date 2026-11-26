@@ -78,6 +78,15 @@ for (const name of shots) {
     process.stderr.write(`token radar: screenshots/${name}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
     process.exit(1);
   }
+  // A screenshot the dossier refuses is a wasted run: refuse a file whose
+  // first bytes are not a PNG or a JPEG before the dossier is built from it.
+  const head = readFileSync(join(out, 'screenshots', name)).subarray(0, 4);
+  const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+  const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+  if (!isPng && !isJpeg) {
+    process.stderr.write(`token radar: screenshots/${name} is not a whole PNG or JPEG image\n`);
+    process.exit(1);
+  }
 }
 
 // The dossier is written last: the scorer rebuilds it from this /output and compares bytes.
